@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop-Wave - Your Online Store</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3a86ff;
+            --secondary-color: #ff006e;
+            --dark-color: #1a1a2e;
+            --light-color: #f8f9fa;
+            --success-color: #28a745;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            padding-top: 56px; /* For fixed navbar */
+        }
+        
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .nav-link {
+            font-weight: 500;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 50px;
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+        
+        .product-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .product-img {
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .price {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.9em;
+        }
+        
+        .discount {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        
+        .btn-add-to-cart {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .btn-add-to-cart:hover {
+            background-color: #2563eb;
+            color: white;
+        }
+        
+        .category-card {
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .category-img {
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .category-card:hover .category-img {
+            transform: scale(1.05);
+        }
+        
+        .category-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 20px;
+            color: white;
+        }
+        
+        .deal-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: 600;
+            z-index: 10;
+        }
+        
+        .cart-icon {
+            position: relative;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 50px 0 20px;
+            margin-top: 50px;
+        }
+        
+        .social-links a {
+            color: white;
+            font-size: 1.5em;
+            margin-right: 15px;
+            transition: color 0.3s;
+        }
+        
+        .social-links a:hover {
+            color: var(--primary-color);
+        }
+        
+        /* Cart sidebar */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100%;
+            background-color: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1050;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .cart-sidebar.open {
+            right: 0;
+        }
+        
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1040;
+            display: none;
+        }
+        
+        .cart-overlay.open {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .cart-sidebar {
+                width: 300px;
+            }
+            
+            .hero-section {
+                padding: 60px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" data-page="home">Shop-Wave</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="products">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="categories">Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="deals">Deals</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="contact">Contact</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <div class="cart-icon me-4" id="cartButton">
+                        <i class="fas fa-shopping-cart fa-lg"></i>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </div>
+                    <button class="btn btn-outline-primary">Login</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cart Overlay -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <h4 class="mb-4">Your Cart</h4>
+        <div id="cartItems">
+            <p class="text-muted">Your cart is empty</p>
+        </div>
+        <div class="mt-3">
+            <h5>Total: $<span id="cartTotal">0.00</span></h5>
+            <button class="btn btn-primary w-100 mt-3">Checkout</button>
+            <button class="btn btn-outline-secondary w-100 mt-2" id="closeCart">Continue Shopping</button>
+        </div>
+    </div>
+
+    <!-- Home Page -->
+    <div id="home" class="page-content active">
+        <!-- Hero Section -->
+        <section class="hero-section text-center">
+            <div class="container">
+                <h1 class="display-4 fw-bold">Summer Collection 2023</h1>
+                <p class="lead">Discover the latest trends and get up to 40% off on selected items</p>
+                <a href="#" class="btn btn-primary btn-lg mt-3" data-page="products">Shop Now</a>
+            </div>
+        </section>
+
+        <!-- Featured Products -->
+        <section class="container mb-5">
+            <h2 class="section-title">Featured Products</h2>
+            <div class="row" id="featuredProducts">
+                <!-- Products will be loaded by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="container mb-5">
+            <h2 class="section-title">Shop by Category</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="category-card">
+                        <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Men's Fashion" class="category-img w-100">
+                        <div class="category-overlay">
+                            <h4>Men's Fashion</h4>
+                            <a href="#" class="btn btn-outline-light" data-page="categories">Explore</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="category-card">
+                        <img src="https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Women's Fashion" class="category-img w-100">
+                        <div class="category-overlay">
+                            <h4>Women's Fashion</h4>
+                            <a href="#" class="btn btn-outline-light" data-page="categories">Explore</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="category-card">
+                        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Electronics" class="category-img w-100">
+                        <div class="category-overlay">
+                            <h4>Electronics</h4>
+                            <a href="#" class="btn btn-outline-light" data-page="categories">Explore</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Special Offers -->
+        <section class="bg-light py-5 mb-5">
+            <div class="container">
+                <h2 class="section-title">Special Offers</h2>
+                <div class="row" id="specialOffers">
+                    <!-- Special offers will be loaded by JavaScript -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Products Page -->
+    <div id="products" class="page-content">
+        <div class="container py-5">
+            <h2 class="section-title">All Products</h2>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Search products...">
+                        <button class="btn btn-primary">Search</button>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <select class="form-select d-inline-block w-auto">
+                        <option>Sort by: Price Low to High</option>
+                        <option>Sort by: Price High to Low</option>
+                        <option>Sort by: Most Popular</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row" id="allProducts">
+                <!-- Products will be loaded by JavaScript -->
+            </div>
+            
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Categories Page -->
+    <div id="categories" class="page-content">
+        <div class="container py-5">
+            <h2 class="section-title">Product Categories</h2>
+            
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <div class="list-group">
+                        <a href="#" class="list-group-item list-group-item-action active">All Categories</a>
+                        <a href="#" class="list-group-item list-group-item-action">Men's Fashion</a>
+                        <a href="#" class="list-group-item list-group-item-action">Women's Fashion</a>
+                        <a href="#" class="list-group-item list-group-item-action">Electronics</a>
+                        <a href="#" class="list-group-item list-group-item-action">Home & Kitchen</a>
+                        <a href="#" class="list-group-item list-group-item-action">Beauty & Health</a>
+                        <a href="#" class="list-group-item list-group-item-action">Sports & Outdoors</a>
+                    </div>
+                </div>
+                
+                <div class="col-md-9">
+                    <div class="row" id="categoryProducts">
+                        <!-- Category products will be loaded by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deals Page -->
+    <div id="deals" class="page-content">
+        <div class="container py-5">
+            <h2 class="section-title">Hot Deals</h2>
+            <p class="lead mb-5">Limited time offers. Don't miss out!</p>
+            
+            <div class="row" id="dealProducts">
+                <!-- Deal products will be loaded by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- About Page -->
+    <div id="about" class="page-content">
+        <div class="container py-5">
+            <h2 class="section-title">About Us</h2>
+            
+            <div class="row mb-5">
+                <div class="col-md-6">
+                    <h3>Our Story</h3>
+                    <p>Founded in 2010, Shop-Wave started as a small local store with a big vision. Today, we're a leading e-commerce platform serving customers worldwide with quality products at affordable prices.</p>
+                    <p>Our mission is to make online shopping easy, enjoyable, and accessible to everyone. We carefully curate our product selection to ensure the highest quality and value for our customers.</p>
+                </div>
+                <div class="col-md-6">
+                    <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" class="img-fluid rounded" alt="Our Store">
+                </div>
+            </div>
+            
+            <div class="row text-center mb-5">
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="p-3">
+                        <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                        <h4>500K+</h4>
+                        <p>Happy Customers</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="p-3">
+                        <i class="fas fa-box-open fa-3x text-primary mb-3"></i>
+                        <h4>10K+</h4>
+                        <p>Products</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="p-3">
+                        <i class="fas fa-shipping-fast fa-3x text-primary mb-3"></i>
+                        <h4>Worldwide</h4>
+                        <p>Shipping</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="p-3">
+                        <i class="fas fa-award fa-3x text-primary mb-3"></i>
+                        <h4>25+</h4>
+                        <p>Awards</p>
+                    </div>
+                </div>
+            </div>
+            
+            <h3 class="mb-4">Our Team</h3>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card text-center">
+                        <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=634&q=80" class="card-img-top" alt="Team Member">
+                        <div class="card-body">
+                            <h5 class="card-title">John Smith</h5>
+                            <p class="text-muted">CEO & Founder</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card text-center">
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=634&q=80" class="card-img-top" alt="Team Member">
+                        <div class="card-body">
+                            <h5 class="card-title">Emily Johnson</h5>
+                            <p class="text-muted">Head of Marketing</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card text-center">
+                        <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&auto=format&fit=crop&w=634&q=80" class="card-img-top" alt="Team Member">
+                        <div class="card-body">
+                            <h5 class="card-title">Michael Brown</h5>
+                            <p class="text-muted">Product Manager</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Page -->
+    <div id="contact" class="page-content">
+        <div class="container py-5">
+            <h2 class="section-title">Contact Us</h2>
+            
+            <div class="row">
+                <div class="col-md-7 mb-5">
+                    <form>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">Your Name</label>
+                                <input type="text" class="form-control" id="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Your Email</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">Subject</label>
+                            <input type="text" class="form-control" id="subject" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message</label>
+                            <textarea class="form-control" id="message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+                
+                <div class="col-md-5">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Get in Touch</h5>
+                            <p class="card-text">We'd love to hear from you. Here's how you can reach us.</p>
+                            
+                            <ul class="list-unstyled">
+                                <li class="mb-3">
+                                    <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                    123 Commerce St, City, Country
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-phone text-primary me-2"></i>
+                                    +1 234 567 8900
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-envelope text-primary me-2"></i>
+                                    support@Shop-Wave.com
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-clock text-primary me-2"></i>
+                                    Mon-Fri: 9AM-5PM
+                                </li>
+                            </ul>
+                            
+                            <div class="mt-4">
+                                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3023.621465758523!2d-74.00594534903572!3d40.72525484200131!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c259eb7c2b2483%3A0x77c75c5a06b5d6f9!2sCommerce%20St%2C%20New%20York%20NY%2010013%2C%20USA!5e0!3m2!1sen!2s!4v1647366373739!5m2!1sen!2s" width="100%" height="200" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5>Shop-Wave</h5>
+                    <p>Your one-stop destination for all your shopping needs. Quality products at affordable prices.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h5>Shop</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" data-page="products">All Products</a></li>
+                        <li><a href="#" data-page="categories">Categories</a></li>
+                        <li><a href="#" data-page="deals">Deals</a></li>
+                        <li><a href="#">New Arrivals</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h5>Information</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" data-page="about">About Us</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Newsletter</h5>
+                    <p>Subscribe to our newsletter for updates on new products and special offers.</p>
+                    <form>
+                        <div class="input-group">
+                            <input type="email" class="form-control" placeholder="Your email address">
+                            <button class="btn btn-primary">Subscribe</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <hr class="mt-4 mb-4">
+            <div class="text-center">
+                <p>&copy; 2023 Shop-Wave. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap & jQuery JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Sample product data
+        const products = [
+            {
+                id: 1,
+                name: "Classic White T-Shirt",
+                price: 24.99,
+                oldPrice: 29.99,
+                category: "Men's Fashion",
+                image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                isFeatured: true,
+                isDeal: false
+            },
+            {
+                id: 2,
+                name: "Wireless Bluetooth Headphones",
+                price: 59.99,
+                oldPrice: 79.99,
+                category: "Electronics",
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                isFeatured: true,
+                isDeal: true
+            },
+            {
+                id: 3,
+                name: "Women's Summer Dress",
+                price: 39.99,
+                oldPrice: 49.99,
+                category: "Women's Fashion",
+                image: "https://images.unsplash.com/photo-1529903384028-929ae5dccdf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                isFeatured: true,
+                isDeal: false
+            },
+            {
+                id: 4,
+                name: "Smart Watch Series 5",
+                price: 199.99,
+                oldPrice: 249.99,
+                category: "Electronics",
+                image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                isFeatured: false,
+                isDeal: true
+            },
+            {
+                id: 5,
+                name: "Leather Crossbody Bag",
+                price: 89.99,
+                oldPrice: 119.99,
+                category: "Women's Fashion",
+                image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                isFeatured: false,
+                isDeal: true
+            },
+            {
+                id: 6,
+                name: "Men's Running Shoes",
+                price: 79.99,
+                oldPrice: 99.99,
+                category: "Men's Fashion",
+                image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                isFeatured: false,
+                isDeal: false
+            },
+            {
+                id: 7,
+                name: "Stainless Steel Water Bottle",
+                price: 24.99,
+                oldPrice: 34.99,
+                category: "Home & Kitchen",
+                image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                isFeatured: false,
+                isDeal: true
+            },
+            {
+                id: 8,
+                name: "Organic Face Moisturizer",
+                price: 29.99,
+                oldPrice: 39.99,
+                category: "Beauty & Health",
+                image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                isFeatured: false,
+                isDeal: false
+            }
+        ];
+
+        // Cart functionality
+        let cart = [];
+        let cartCount = 0;
+        let cartTotal = 0;
+
+        // Function to display products
+        function displayProducts(productsArray, elementId, isDealPage = false) {
+            const productsContainer = document.getElementById(elementId);
+            productsContainer.innerHTML = '';
+            
+            productsArray.forEach(product => {
+                const discount = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+                
+                const productCard = `
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card product-card">
+                            ${isDealPage ? `<div class="deal-badge">${discount}% OFF</div>` : ''}
+                            <img src="${product.image}" class="card-img-top product-img" alt="${product.name}">
+                            <div class="card-body">
+                                <h6 class="card-title">${product.name}</h6>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="price">$${product.price.toFixed(2)}</span>
+                                    ${product.oldPrice ? `<span class="old-price">$${product.oldPrice.toFixed(2)}</span>` : ''}
+                                </div>
+                                <button class="btn btn-add-to-cart w-100" data-product-id="${product.id}">
+                                    <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                productsContainer.innerHTML += productCard;
+            });
+            
+            // Add event listeners to Add to Cart buttons
+            document.querySelectorAll('.btn-add-to-cart').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-product-id'));
+                    addToCart(productId);
+                });
+            });
+        }
+
+        // Function to add product to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    quantity: 1
+                });
+            }
+            
+            updateCart();
+            
+            // Show confirmation
+            const Toast = {
+                init: function() {
+                    const toast = document.createElement('div');
+                    toast.className = 'toast align-items-center text-white bg-success border-0 position-fixed';
+                    toast.style.top = '20px';
+                    toast.style.right = '20px';
+                    toast.style.zIndex = '1060';
+                    toast.innerHTML = `
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="fas fa-check-circle me-2"></i> Added to cart successfully!
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                        </div>
+                    `;
+                    document.body.appendChild(toast);
+                    return new bootstrap.Toast(toast);
+                }
+            };
+            
+            const toast = Toast.init();
+            toast.show();
+            
+            // Remove toast after animation completes
+            setTimeout(() => {
+                document.querySelector('.toast').remove();
+            }, 3000);
+        }
+
+        // Function to update cart
+        function updateCart() {
+            cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+            cartTotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+            
+            document.getElementById('cartCount').textContent = cartCount;
+            document.getElementById('cartTotal').textContent = cartTotal.toFixed(2);
+            
+            const cartItemsContainer = document.getElementById('cartItems');
+            cartItemsContainer.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-muted">Your cart is empty</p>';
+                return;
+            }
+            
+            cart.forEach(item => {
+                const cartItem = `
+                    <div class="card mb-3">
+                        <div class="row g-0">
+                            <div class="col-4">
+                                <img src="${item.image}" class="img-fluid rounded-start" alt="${item.name}">
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body py-2">
+                                    <h6 class="card-title">${item.name}</h6>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="price">$${item.price.toFixed(2)}</span> x ${item.quantity}
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-danger remove-from-cart" data-product-id="${item.id}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                cartItemsContainer.innerHTML += cartItem;
+            });
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.remove-from-cart').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-product-id'));
+                    removeFromCart(productId);
+                });
+            });
+        }
+
+        // Function to remove item from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCart();
+        }
+
+        // Page navigation functionality
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.getElementById(pageId).classList.add('active');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            document.querySelector(`.nav-link[data-page="${pageId}"]`).classList.add('active');
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Display featured products on home page
+            const featuredProducts = products.filter(product => product.isFeatured);
+            displayProducts(featuredProducts, 'featuredProducts');
+            
+            // Display special offers on home page
+            const specialOffers = products.filter(product => product.isDeal);
+            displayProducts(specialOffers, 'specialOffers');
+            
+            // Display all products on products page
+            displayProducts(products, 'allProducts');
+            
+            // Display category products on categories page
+            displayProducts(products, 'categoryProducts');
+            
+            // Display deal products on deals page
+            const dealProducts = products.filter(product => product.isDeal);
+            displayProducts(dealProducts, 'dealProducts', true);
+            
+            // Set up page navigation
+            document.querySelectorAll('[data-page]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    showPage(pageId);
+                });
+            });
+            
+            // Set up cart functionality
+            document.getElementById('cartButton').addEventListener('click', function() {
+                document.getElementById('cartSidebar').classList.add('open');
+                document.getElementById('cartOverlay').classList.add('open');
+            });
+            
+            document.getElementById('closeCart').addEventListener('click', function() {
+                document.getElementById('cartSidebar').classList.remove('open');
+                document.getElementById('cartOverlay').classList.remove('open');
+            });
+            
+            document.getElementById('cartOverlay').addEventListener('click', function() {
+                document.getElementById('cartSidebar').classList.remove('open');
+                this.classList.remove('open');
+            });
+            
+            // Initialize cart
+            updateCart();
+        });
+    </script>
+</body>
+</html>
